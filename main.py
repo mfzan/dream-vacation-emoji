@@ -24,7 +24,13 @@ def write_entry() -> str:
     """Write the single emoji to entry.txt and return its path."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    os.chmod(out_dir, 0o755)
+    try:
+        os.chmod(out_dir, 0o755)
+    except OSError:
+        # The output directory may belong to the sandbox (not us), so
+        # chmod can fail there; the file itself is ours, and that is
+        # the permission that matters.
+        pass
     target = os.path.join(out_dir, "entry.txt")
     with open(target, "w", encoding="utf-8", newline="") as handle:
         handle.write(EMOJI)
