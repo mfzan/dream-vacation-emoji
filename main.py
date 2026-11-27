@@ -34,5 +34,19 @@ def write_entry() -> str:
     return target
 
 
+def verify_entry(target: str) -> None:
+    """Re-read the file and fail loudly unless it holds one emoji.
+
+    The gate only accepts 1-8 characters of non-blank UTF-8 text, and
+    the bounty asks for exactly one emoji, so a stray newline or a
+    second glyph would sink the entry. Checking here, before the
+    program exits, turns a silent bad file into a loud failure.
+    """
+    with open(target, "r", encoding="utf-8", newline="") as handle:
+        text = handle.read()
+    if len(text) != 1 or text != EMOJI:
+        raise ValueError("entry.txt must hold exactly one emoji")
+
+
 if __name__ == "__main__":
-    write_entry()
+    verify_entry(write_entry())
